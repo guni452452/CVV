@@ -129,6 +129,23 @@ input[type=range]{accent-color:#47c8ff;width:100%}
 .tier-group{background:#14283b;border:1px solid #27465c;border-radius:12px;padding:12px 14px;margin-bottom:10px}
 .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#133147;border:1px solid #68d8ff;color:#fff;padding:11px 22px;border-radius:30px;font-weight:800;font-size:14px;z-index:120;pointer-events:none;opacity:0;transition:.25s}
 .toast.show{opacity:1;bottom:38px}
+.vaxbox{display:flex;align-items:center;gap:4px;margin-top:6px}
+#story img{border-radius:0}
+#dangerVignette{position:fixed;inset:0;pointer-events:none;z-index:13;opacity:0;box-shadow:inset 0 0 140px 40px rgba(239,68,68,.55);transition:opacity .3s}
+#dangerVignette.on{opacity:1;animation:dangerPulse .9s infinite alternate}
+@keyframes dangerPulse{from{opacity:.5}to{opacity:1}}
+#joyBase{position:fixed;width:120px;height:120px;border-radius:50%;border:2px solid rgba(125,211,252,.55);background:rgba(56,189,248,.12);z-index:30;pointer-events:none;display:flex;align-items:center;justify-content:center}
+#joyKnob{width:52px;height:52px;border-radius:50%;background:rgba(125,211,252,.55)}
+#story{overflow:hidden}
+.storyBar{position:absolute;left:0;right:0;height:7%;background:#000;z-index:4}
+#storyDots{position:absolute;top:1.6%;left:50%;transform:translateX(-50%);z-index:5;color:#bfe8ff;letter-spacing:6px;font-weight:900;font-size:14px}
+@keyframes kbA{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.15) translate(-1.5%,-1%)}}
+@keyframes kbB{from{transform:scale(1.15) translate(1.5%,1%)}to{transform:scale(1.02) translate(0,0)}}
+@keyframes sfade{from{opacity:0}to{opacity:1}}
+@keyframes flick{0%,88%,100%{filter:none}91%{filter:hue-rotate(40deg) brightness(1.35)}94%{filter:saturate(2) brightness(.75)}97%{filter:hue-rotate(-30deg) brightness(1.2)}}
+@keyframes barIn{from{height:0}to{height:7%}}
+@keyframes popIn{0%{transform:translateX(-50%) scale(.3);opacity:0}70%{transform:translateX(-50%) scale(1.14);opacity:1}100%{transform:translateX(-50%) scale(1);opacity:1}}
+.tutglow{outline:3px solid #fde047!important;box-shadow:0 0 22px #fde047!important}
 </style>
 </head>
 <body>
@@ -160,6 +177,8 @@ input[type=range]{accent-color:#47c8ff;width:100%}
       <b>효과음 볼륨: <span id="voltxt" style="color:#68d8ff">50%</span></b>
       <input id="vol" type="range" min="0" max="100" value="50" style="margin-top:10px">
     </div>
+    <button id="btnTutorial" style="z-index:2">🎓 튜토리얼 플레이</button>
+    <button id="btnStory" style="z-index:2">📖 스토리 보기</button>
     <button id="btnSettingBack" style="z-index:2">← 돌아가기</button>
   </section>
 
@@ -193,6 +212,7 @@ input[type=range]{accent-color:#47c8ff;width:100%}
         <span style="color:#68d8ff">레벨업 시 💎 P +1</span>
       </div>
       <div id="afkStatusBadge" style="margin-top:6px;font-size:11px;color:#fde047;font-weight:700">🏆 랭킹 확인 중...</div>
+      <div class="vaxbox" id="vaxBox"></div>
     </div>
 
     <div class="top-right-box">
@@ -350,6 +370,7 @@ input[type=range]{accent-color:#47c8ff;width:100%}
       <div class="brand-badge">SELECT DIFFICULTY · 50 WAVES</div>
       <h2 style="font-size:32px;margin:10px 0 4px">난이도 선택</h2>
       <p style="color:#9cc2d6;margin:0">난이도에 따라 출현하는 보스 바이러스와 <b>EXP·J코인 보상 배율</b>이 달라집니다!</p>
+      <div class="vaxbox" id="vaxBox2" style="justify-content:center"></div>
     </div>
     <div class="diff-grid">
       <button class="diff-card primary" id="diffEasy">🟢<b>쉬움</b><small>일반 90% · 희귀 9% · 엘리트 1%<br>보스: 리노 / 에이즈 · 보상 x1.0</small></button>
@@ -362,6 +383,10 @@ input[type=range]{accent-color:#47c8ff;width:100%}
   <!-- 8. 인게임 풀스크린 화면 -->
   <section id="game" class="hide">
     <div id="ebolaVignette"></div>
+    <div id="dangerVignette"></div>
+    <div id="binderVignette" style="position:fixed;inset:0;pointer-events:none;z-index:14;opacity:0;transition:opacity .3s;box-shadow:inset 0 0 130px 55px rgba(239,68,68,.85)"></div>
+    <div id="dangerBar" style="position:absolute;top:64px;left:50%;transform:translateX(-50%);width:min(44%,520px);z-index:15;text-align:center"><div id="dangerTxt" style="font-size:12px;font-weight:900;margin-bottom:3px">☣ 위험도 0.0 / 100</div><div style="height:12px;background:rgba(10,20,30,.85);border:1px solid #2c4e63;border-radius:8px;overflow:hidden"><div id="dangerFill" style="height:100%;width:0%;background:#f8fafc;transition:width .2s"></div></div></div>
+    <div id="joyBase" class="hide"><div id="joyKnob"></div></div>
 
     <div class="hud-top-left">
       <div style="display:flex;justify-content:space-between;align-items:center">
@@ -418,6 +443,14 @@ input[type=range]{accent-color:#47c8ff;width:100%}
         <div id="categorizedAbilities"></div>
       </div>
     </div>
+  </section>
+
+  <section id="story" class="screen hide" style="padding:0;background:#000;cursor:pointer">
+    <canvas id="storyFx" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2"></canvas>
+    <div class="storyBar" id="barT" style="top:0"></div><div class="storyBar" id="barB" style="bottom:0"></div><div id="storyDots"></div>
+    <img id="storyImg" alt="" style="max-width:100%;max-height:100%;object-fit:contain;z-index:1">
+    <div id="storySub" class="hide" style="position:absolute;left:50%;bottom:8%;transform:translateX(-50%);background:rgba(8,14,40,.88);border:2px solid #7ce0ff;color:#fff;padding:12px 28px;border-radius:14px;font-size:clamp(20px,3vw,34px);font-weight:900;z-index:3;white-space:nowrap"></div>
+    <div id="storyHint" style="position:absolute;bottom:2.5%;right:3%;color:#bfe8ff;font-weight:800;z-index:3;text-shadow:0 2px 6px #000">🔊 재생 중...</div>
   </section>
 
   <!-- 9. 게임 종료 / 클리어 화면 -->
@@ -506,6 +539,7 @@ input[type=range]{accent-color:#47c8ff;width:100%}
 </div>
 
 <div id="modalEnhance" class="modal-bg hide"><div class="modal" style="width:min(94%,460px)"><div style="display:flex;justify-content:space-between;align-items:center"><h2 id="enhTitle" style="margin:0;color:#fcd34d">강화</h2><button id="btnCloseEnh" style="padding:6px 14px">✕</button></div><div id="enhBody" style="margin:14px 0;line-height:1.8;font-size:14px"></div><button class="gold-btn" id="btnDoEnh" style="width:100%">🔨 강화하기</button></div></div>
+<div id="coach" class="modal-bg hide" style="z-index:75;background:rgba(4,9,14,.35);backdrop-filter:none;align-items:flex-end;padding-bottom:9vh"><div class="modal" style="width:min(94%,540px);text-align:center"><h2 id="coachTitle" style="margin:0 0 10px;color:#7ce0ff"></h2><div id="coachBody" style="line-height:1.75;font-size:15px;color:#d6e8f2"></div><div style="margin-top:16px"><button class="primary" id="coachNext" style="padding:12px 36px;font-size:16px">다음</button></div></div></div>
 <div id="toast" class="toast"></div>
 
 <script>
@@ -518,8 +552,12 @@ const DB_URL = "https://cat-s-adventure-6140a-default-rtdb.asia-southeast1.fireb
 const $ = id => document.getElementById(id);
 window.$ = $;
 
-const sections = ['home','setting','auth','lobby','inventory','shop','difficulty','game','over'];
-function show(id){ sections.forEach(s => $(s).classList.toggle('hide', s !== id)); }
+const sections = ['home','setting','auth','lobby','inventory','shop','difficulty','game','over','story'];
+function show(id){
+  if(id === 'lobby' && window._pendingStory){ window._pendingStory = false; startStory(); return; }
+  if(id !== 'story'){ if(storyAudio) storyAudio.pause(); cancelAnimationFrame(fxRaf); }
+  sections.forEach(s => $(s).classList.toggle('hide', s !== id));
+}
 
 function toast(msg){
   const t = $('toast');
@@ -532,7 +570,7 @@ function toast(msg){
 const BOSS_BASE_HP = 1680;   // 보스 기본 체력 (기존 168 의 10배)
 const DN = ['쉬움','보통','어려움','ABYSS'];
 function fmtTime(s){ s = Math.round(s); return s < 60 ? `${s}초` : `${Math.floor(s/60)}분 ${s%60}초`; }
-function armorMult(a){ return Math.pow(0.8, Math.max(0, a - 1)); }          // 받는 피해 = 100 × 0.8^(방어-1) %
+function armorMult(a){ return 1 / (1 + 0.2 * a); }   // 받는 피해 = 100 ÷ (1 + 0.2×방어력) %          // 받는 피해 = 100 × 0.8^(방어-1) %
 function pCost(lv){ return Math.floor(lv / 5) + 1; }                         // P강화: 5렙마다 비용 +1
 function rbReq(){ return 30 + 5 * (currentUser.rebirth || 0); }              // 환생 요구 레벨
 let lastGacha = null, enhTarget = null;
@@ -594,6 +632,7 @@ function recordBest(w, t){
 }
 // 중간 나가기 정산 (획득 EXP + J 코인 반영)
 async function settleQuit(){
+  if(difficulty === 'tutorial') return;
   recordBest(round, +runTime.toFixed(2));
   let up = 0;
   currentUser.exp += runExp;
@@ -737,6 +776,226 @@ function drawVirus(c, x, y, r){
   c.restore();
 }
 const DN4 = 1;
+/* ===== 스토리 ===== */
+let storyIdx = 0, storyAudio = null, storyReady = false;
+function startStory(){ storyIdx = 0; show('story'); playStoryPage(); }
+function playStoryPage(){
+  const i = storyIdx + 1; storyReady = false;
+  $('storyImg').src = `assets/story${i}.jpg`; storyEnter(i);
+  const sub = $('storySub');
+  if(i === 4){ sub.textContent = `${currentUser.id} : 이 몸 등장!`; sub.classList.remove('hide'); } else sub.classList.add('hide');
+  $('storyHint').textContent = '🔊 재생 중...';
+  if(storyAudio) storyAudio.pause();
+  storyAudio = new Audio(`assets/story${i}.mp3`);
+  storyAudio.volume = Math.max(0.3, Math.min(1, (currentUser.vol ?? 50) / 100));
+  const done = () => { storyReady = true; $('storyHint').textContent = i === 4 ? '▶ 화면을 클릭하면 게임이 시작됩니다' : '▶ 화면을 클릭하면 다음 페이지'; };
+  storyAudio.onended = done; storyAudio.onerror = done;
+  storyAudio.play().catch(done);
+}
+$('story').onclick = () => {
+  if(!storyReady) return;
+  if(storyIdx < 3){ storyReady = false; $('storyImg').style.transition = 'opacity .35s'; $('storyImg').style.animation = 'none'; $('storyImg').style.opacity = 0; setTimeout(() => { storyIdx++; playStoryPage(); }, 350); }
+  else if(window._pendingTutorial){ window._pendingTutorial = false; refreshLobby(); startTutorial(); }
+  else { refreshLobby(); show('lobby'); }
+};
+$('btnStory').onclick = () => { if(!currentUser) return toast('로그인 후 스토리를 볼 수 있어요!'); startStory(); };
+
+/* ===== 백신(입장권): 1시간마다 +1, 최대 5 ===== */
+const VAX_MS = 3600000;
+function vaxTick(){
+  const u = currentUser; if(!u) return;
+  if(u.vax === undefined){ u.vax = 5; u.vaxT = Date.now(); }
+  if(u.vax >= 5){ u.vax = 5; u.vaxT = Date.now(); return; }
+  const add = Math.floor((Date.now() - u.vaxT) / VAX_MS);
+  if(add > 0){ u.vax = Math.min(5, u.vax + add); u.vaxT += add * VAX_MS; if(u.vax >= 5) u.vaxT = Date.now(); dbSaveUser(); }
+}
+const VAX_SVG = on => `<svg viewBox="0 0 24 24" width="24" height="24" style="opacity:${on ? 1 : 0.22};filter:drop-shadow(0 0 4px #38bdf8)"><path d="M3 2.5 8 7h8l5-4.5V13a9 9 0 0 1-18 0Z" fill="#38bdf8" stroke="#1d4ed8" stroke-width="1.6" stroke-linejoin="round"/><circle cx="9" cy="12.5" r="1.2" fill="#0c2a5e"/><circle cx="15" cy="12.5" r="1.2" fill="#0c2a5e"/></svg>`;
+function renderVax(){
+  if(!currentUser) return; vaxTick();
+  const u = currentUser; let t = 'MAX';
+  if(u.vax < 5){ const r = Math.max(0, VAX_MS - (Date.now() - u.vaxT)); t = `다음 충전 ${String(Math.floor(r / 60000)).padStart(2, '0')}:${String(Math.floor(r / 1000) % 60).padStart(2, '0')}`; }
+  const html = `<span style="font-size:11px;color:#7ce0ff;font-weight:800">💉 백신</span>` + Array.from({length:5}, (_, i) => VAX_SVG(i < u.vax)).join('') + `<span style="font-size:11px;color:#fde047;font-weight:800">${u.vax}/5 · ${t}</span>`;
+  ['vaxBox', 'vaxBox2'].forEach(id => { const el = $(id); if(el) el.innerHTML = html; });
+}
+setInterval(renderVax, 1000);
+
+/* ===== 위험도 / 모바일 조작 ===== */
+let danger = 0; const joy = { x:0, y:0 };
+function touchJump(){ if(st && st.stun && alive && !paused){ stunPress(); return; } if(alive && !paused && st && st.canJump && st.jumpCd <= 0 && st.jumpTimer <= 0){ st.jumpTimer = 0.90; st.jumpCd = 5.0; playTone(740, 'sine', 0.18, 0.18); addParticles(st.x, st.y, '#f9a8d4', 10); } }
+(() => {
+  const gm = $('game'), base = $('joyBase'), knob = $('joyKnob'); let jid = null, ox = 0, oy = 0;
+  const ui = e => e.target.closest && e.target.closest('button,#top-upgrade,#pausebox');
+  gm.addEventListener('touchstart', e => {
+    if(ui(e)) return; e.preventDefault();
+    for(const t of e.changedTouches){
+      if(t.clientX < innerWidth * 0.5){ if(jid === null){ jid = t.identifier; ox = t.clientX; oy = t.clientY; base.style.left = (ox - 60) + 'px'; base.style.top = (oy - 60) + 'px'; base.classList.remove('hide'); knob.style.transform = 'translate(0,0)'; } }
+      else touchJump();
+    }
+  }, { passive:false });
+  gm.addEventListener('touchmove', e => {
+    for(const t of e.changedTouches) if(t.identifier === jid){
+      e.preventDefault(); let dx = t.clientX - ox, dy = t.clientY - oy; const d = Math.hypot(dx, dy), RR = 60;
+      if(d > RR){ dx *= RR / d; dy *= RR / d; }
+      knob.style.transform = `translate(${dx}px,${dy}px)`; joy.x = Math.abs(dx) > 8 ? dx / RR : 0; joy.y = Math.abs(dy) > 8 ? dy / RR : 0;
+    }
+  }, { passive:false });
+  const end = e => { for(const t of e.changedTouches) if(t.identifier === jid){ jid = null; joy.x = joy.y = 0; base.classList.add('hide'); } };
+  gm.addEventListener('touchend', end); gm.addEventListener('touchcancel', end);
+})();
+
+/* ===== 스프라이트 고양이 (4x4 → 16프레임 가로 스트립, 투명 배경) ===== */
+const CAT_IMG = new Image(); CAT_IMG.src = 'assets/cat_run.png';
+const CAT_N = 16, CAT_FW = 291, CAT_FH = 225;
+const SKIN_FILTER = { blue:'none', shark:'hue-rotate(-25deg) saturate(.7) brightness(.85)', mint:'hue-rotate(-55deg) saturate(1.3)', crimson:'hue-rotate(125deg) saturate(1.5)', gold:'hue-rotate(-140deg) saturate(1.8) brightness(1.15)', happy:'hue-rotate(95deg) saturate(1.4) brightness(1.2)' };
+function drawSpriteCat(ctx, skinId, hat, isMoving, runPhase, jumping, gray){
+  if(!CAT_IMG.complete || !CAT_IMG.naturalWidth) return false;
+  const f = jumping ? 4 : (isMoving ? Math.floor(runPhase * 2.4) % CAT_N : 0);   // 이동 속도에 비례해 약 12fps
+  const dw = 58, dh = dw * CAT_FH / CAT_FW, bob = isMoving ? 0 : Math.sin(runPhase * 2) * 1.2;
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.shadowColor = 'rgba(56,189,248,.55)'; ctx.shadowBlur = 8; ctx.filter = gray ? 'grayscale(1) brightness(.7)' : (SKIN_FILTER[skinId] || 'none');
+  ctx.drawImage(CAT_IMG, f * CAT_FW, 0, CAT_FW, CAT_FH, -dw * 0.5, -dh * 0.62 + bob, dw, dh);
+  ctx.restore();
+  if(hat) drawCatHat(ctx, 10, -21 + bob, hat);
+  return true;
+}
+function redFlash(){ const v = $('binderVignette'); v.style.opacity = 1; clearTimeout(v._t); v._t = setTimeout(() => { v.style.opacity = 0; }, 450); }
+function stunPress(){
+  if(!st || !st.stun) return;
+  st.stunPress++; playTone(300 + st.stunPress * 80, 'square', 0.06, 0.1);
+  if(st.stunPress >= 5){ st.stun = false; toast('⛓ 기절에서 풀려났습니다!'); }
+}
+function drawBinderCone(a, camX, camY){
+  const p = 1 - a.t / 1.5;
+  g.save(); g.translate(a.x + camX, a.y + camY); g.rotate(a.ang);
+  g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 800, -Math.PI / 12, Math.PI / 12); g.closePath();
+  g.fillStyle = `rgba(239,68,68,${0.12 + p * 0.35})`; g.fill(); g.strokeStyle = 'rgba(248,113,113,.9)'; g.lineWidth = 2; g.stroke();
+  g.restore();
+}
+/* ===== 스토리 연출 ===== */
+let fxRaf = 0;
+function storyFx(theme){
+  cancelAnimationFrame(fxRaf);
+  const c = $('storyFx'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+  const col = ['', '#7dd3fc', '#d8b4fe', '#93e5ff', '#bae6fd'][theme], t0 = performance.now(), P = [];
+  for(let i = 0; i < 70; i++) P.push({ x:Math.random() * c.width, y:Math.random() * c.height, r:1 + Math.random() * 3, v:15 + Math.random() * 45, ph:Math.random() * 6.28 });
+  const loop = now => {
+    const t = (now - t0) / 1000; x.clearRect(0, 0, c.width, c.height);
+    P.forEach(p => {
+      p.y -= p.v * 0.016 * (theme === 2 ? -0.6 : 1); p.x += Math.sin(t + p.ph) * 0.4;
+      if(p.y < -10) p.y = c.height + 10; if(p.y > c.height + 10) p.y = -10;
+      x.globalAlpha = 0.35 + 0.35 * Math.sin(t * 2 + p.ph); x.fillStyle = col; x.shadowColor = col; x.shadowBlur = 10;
+      x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill();
+    });
+    x.shadowBlur = 0; x.globalAlpha = 1;
+    if(theme === 2){ x.fillStyle = `rgba(239,68,68,${0.08 + 0.12 * Math.abs(Math.sin(t * 3))})`; x.fillRect(0, 0, c.width, c.height); }
+    if(theme === 4 && t < 1.2){ x.fillStyle = `rgba(255,255,255,${1 - t / 1.2})`; x.fillRect(0, 0, c.width, c.height); }
+    const vg = x.createRadialGradient(c.width / 2, c.height / 2, c.height * 0.35, c.width / 2, c.height / 2, c.height * 0.9);
+    vg.addColorStop(0, 'rgba(0,0,10,0)'); vg.addColorStop(1, 'rgba(0,0,10,.6)'); x.fillStyle = vg; x.fillRect(0, 0, c.width, c.height);
+    fxRaf = requestAnimationFrame(loop);
+  };
+  fxRaf = requestAnimationFrame(loop);
+}
+function storyEnter(i){
+  const im = $('storyImg'); im.style.transition = 'none'; im.style.opacity = 1; im.style.animation = 'none'; void im.offsetWidth;
+  im.style.animation = `${i % 2 ? 'kbA' : 'kbB'} 16s ease-out forwards, sfade .9s ease-out` + (i === 2 ? ', flick 2.4s infinite' : '');
+  $('storyDots').textContent = [1, 2, 3, 4].map(n => n === i ? '●' : '○').join(' ');
+  ['barT', 'barB'].forEach(id => { const b = $(id); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = 'barIn 1.2s ease-out forwards'; });
+  const sub = $('storySub'); if(i === 4){ sub.style.animation = 'none'; void sub.offsetWidth; sub.style.animation = 'popIn .7s 1s both'; }
+  storyFx(i);
+}
+
+/* ===== 튜토리얼 ===== */
+function tutCoach(steps, done){
+  let i = 0; const bg = $('coach'); paused = true; bg.classList.remove('hide');
+  const clr = () => document.querySelectorAll('.tutglow').forEach(el => el.classList.remove('tutglow'));
+  const showStep = () => {
+    clr(); const s = steps[i]; $('coachTitle').textContent = s.t; $('coachBody').innerHTML = s.b;
+    if(s.hl && $(s.hl)) $(s.hl).classList.add('tutglow');
+    $('coachNext').textContent = i === steps.length - 1 ? '확인' : `다음 (${i + 1}/${steps.length})`;
+  };
+  $('coachNext').onclick = () => {
+    i++;
+    if(i >= steps.length){ clr(); bg.classList.add('hide'); paused = false; lastTime = performance.now(); if(done) done(); } else showStep();
+  };
+  showStep();
+}
+function startTutorial(){
+  window._tutAb = false;
+  startGame('tutorial');
+  tutCoach([
+    { t:'🎓 튜토리얼에 오신 것을 환영합니다!', b:'바이러스 <b>5웨이브</b>를 직접 플레이하며 배워 봐요.<br><b>이동</b>: W A S D (모바일: 화면 왼쪽을 누르고 끌기)<br><b>공격</b>: 가장 가까운 바이러스를 자동으로 쏩니다.<br>행복한 고양이 스킨은 Space(화면 오른쪽 터치)로 점프해요.' },
+    { t:'💉 백신이란?', b:'백신은 게임의 <b>입장권</b>이에요.<br>' + Array.from({length:5}, () => VAX_SVG(true)).join('') + '<br>플레이를 시작할 때마다 <b>1개 소모</b>, <b>1시간마다 1개 충전</b>, 최대 5개!<br>0개면 플레이할 수 없어요. (튜토리얼은 소모되지 않아요)' },
+    { t:'☣ 위험도란?', hl:'dangerBar', b:'위쪽 막대가 <b>위험도</b>예요.<br>한 마리가 <b>30초 넘게</b> 살아 있으면 5초마다 0.1(보스는 0.5)씩 올라요.<br><b>60↑ 주황 · 90↑ 빨강</b>(화면 경고), <b>100이 되면 게임 오버!</b><br>적을 빨리 처치하고, 위험도를 낮추는 능력을 골라 보세요.' }
+  ]);
+}
+function finishTutorial(){
+  alive = false; cancelAnimationFrame(raf);
+  ['top-upgrade'].forEach(id => $(id).classList.remove('show'));
+  $('pendingUpgBtn').classList.add('hide'); $('bossbox').classList.add('hide'); $('dangerVignette').classList.remove('on'); $('ebolaVignette').style.boxShadow = 'none';
+  currentUser.tutorialDone = true; currentUser.j += 100; dbSaveUser(); refreshLobby(); show('lobby');
+  tutCoach([{ t:'🎉 튜토리얼 완료!', b:'5웨이브를 모두 클리어했어요!<br>보상으로 <b style="color:#fde047">🟡 100 J</b>를 받았습니다.<br>이제 <b>▶ Play</b>에서 난이도를 골라 본 게임을 시작하세요.<br>백신(💉)이 있어야 시작할 수 있다는 점, 잊지 마세요!' }]);
+}
+$('btnTutorial').onclick = () => { if(!currentUser) return toast('로그인 후 이용할 수 있어요!'); refreshLobby(); startTutorial(); };
+
+/* ===== 뽑기 연출 (콘셉트 시트 6단계 + C~SSS 등급 연출) ===== */
+const GRADE = { '일반':'C', '희귀':'B', '레어':'A', '에픽':'S', '전설':'SS', '신화':'SSS' };
+function playGachaCutscene2(type, results, bestTier, bestColor){
+  const modal = $('modalGachaAnim'), cvs = $('gachaAnimCanvas'), ctx = cvs.getContext('2d'), title = $('gachaStepTitle');
+  const grid = $('gachaResultGrid'), closeBtn = $('btnCloseGachaAnim'), again = $('btnGachaAgain');
+  grid.classList.add('hide'); closeBtn.classList.add('hide'); again.classList.add('hide'); modal.classList.remove('hide');
+  const best = results[0].item, ti = TIER_ORDER.indexOf(bestTier), anyNew = results.some(r => r.isNew), gr = GRADE[bestTier];
+  const W = cvs.width, H = cvs.height, P = []; let t = 0, done = false, last = performance.now(), snd = 0;
+  const beams = (n, len, rot, a) => { ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(rot); for(let k = 0; k < n; k++){ ctx.rotate(Math.PI * 2 / n); const g2 = ctx.createLinearGradient(0, 0, len, 0); g2.addColorStop(0, bestColor); g2.addColorStop(1, 'transparent'); ctx.globalAlpha = a; ctx.fillStyle = g2; ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(len, -16); ctx.lineTo(len, 16); ctx.lineTo(0, 5); ctx.fill(); } ctx.restore(); };
+  const sparkle = (n, spread) => { for(let k = 0; k < n; k++) P.push({ x:W / 2 + (Math.random() - 0.5) * spread, y:H / 2 + 60, vx:(Math.random() - 0.5) * 60, vy:-60 - Math.random() * 120, l:1 }); };
+  const finish = () => {
+    done = true; playTone(820 + ti * 60, 'triangle', 0.3, 0.22); title.textContent = `✨ 6. 획득 완료! (최고 등급: ${gr})`;
+    grid.innerHTML = '';
+    results.forEach(res => { const it = res.item, div = document.createElement('div'); div.className = `inv-card r-${it.tier}`;
+      div.innerHTML = `<div style="display:flex;justify-content:space-between"><span class="r-tag" style="font-size:11px;font-weight:900">[${GRADE[it.tier]}] ${it.tier}</span>${res.isNew ? '<span style="background:#e11d48;color:#fff;font-size:10px;padding:1px 6px;border-radius:6px;font-weight:900">NEW!</span>' : '<span style="font-size:10px;color:#94a3b8">x1</span>'}</div><b style="font-size:13px">${it.name}</b><small style="color:#9cc2d6;font-size:11px">${it.special}</small>`;
+      grid.appendChild(div); });
+    grid.classList.remove('hide'); closeBtn.classList.remove('hide'); again.classList.remove('hide');
+    again.textContent = `🔁 다시 뽑기 (${lastGacha.count}회 · 🟡 ${lastGacha.count * 100} J)`;
+  };
+  closeBtn.onclick = () => { done = true; modal.classList.add('hide'); };
+  again.onclick = () => { if(currentUser.j < lastGacha.count * 100){ toast(`J 코인이 부족합니다! (필요: ${lastGacha.count * 100} J)`); return; } done = true; modal.classList.add('hide'); window.pullGacha(lastGacha.type, lastGacha.count); };
+  cvs.onclick = () => { if(!done) t = 99; };
+  const frame = now => {
+    if(done) return;
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt; ctx.clearRect(0, 0, W, H);
+    if(t >= 6.2){ ctx.clearRect(0, 0, W, H); finish(); return; }
+    if(t < 0.9){
+      title.textContent = '1. 뽑기 버튼 클릭'; drawGachaMachine(cvs, t * 6, 0, '#38bdf8');
+      ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(W / 2, H / 2 + 78, 22 + 8 * Math.sin(t * 20), 0, 7); ctx.stroke();
+    } else if(t < 2.2){
+      if(snd < 1){ snd = 1; playTone(200, 'square', 0.15, 0.12); }
+      title.textContent = '2. 캡슐이 흔들리며 빛이 모입니다'; drawGachaMachine(cvs, t * 18, 3 + (t - 0.9) * 7, bestColor);
+      for(let k = 0; k < 8; k++){ const a = k / 8 * 6.28 + t * 3, r = 140 - (t - 0.9) * 90; ctx.fillStyle = bestColor; ctx.globalAlpha = 0.7; ctx.beginPath(); ctx.arc(W / 2 + Math.cos(a) * r, H / 2 + Math.sin(a) * r * 0.6, 4, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
+    } else if(t < 3.2){
+      if(snd < 2){ snd = 2; playTone(520, 'sawtooth', 0.3, 0.16); }
+      const p = t - 2.2; title.textContent = `3. 캡슐이 열리며 [${gr}] 빛이 퍼집니다!`;
+      const rg = ctx.createRadialGradient(W / 2, H / 2, 5, W / 2, H / 2, 40 + p * 260); rg.addColorStop(0, '#fff'); rg.addColorStop(0.4, bestColor); rg.addColorStop(1, 'transparent'); ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+      beams(12, 60 + p * 260, t * 1.5, 0.55); ctx.strokeStyle = bestColor; ctx.lineWidth = 3; ctx.globalAlpha = 1 - p; ctx.beginPath(); ctx.ellipse(W / 2, H / 2, 30 + p * 200, 10 + p * 60, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
+    } else if(t < 4.7){
+      if(snd < 3){ snd = 3; playTone(700, 'triangle', 0.3, 0.2); sparkle(24, 200); }
+      const p = Math.min(1, (t - 3.2) / 0.6), e = 1 - Math.pow(1 - p, 3); title.textContent = '4. 아이템 등장!'; beams(10, 220, t * 0.8, 0.35);
+      if(type === 'weapon'){ ctx.save(); ctx.translate(W / 2, H / 2 - 5); ctx.scale(1 + e * 4, 1 + e * 4); drawVaccineGun(ctx, 0, 0, best); ctx.restore(); }
+      else drawNeonCat(ctx, W / 2, H / 2 + 22, 1 + e * 1.6, 1, 0, false, currentUser.equippedSkin, best.id, null);
+      ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = 'bold 18px sans-serif'; ctx.fillText(best.name, W / 2, H - 16);
+      if(anyNew){ ctx.save(); ctx.translate(70, 46); ctx.rotate(-0.2); ctx.fillStyle = '#e11d48'; ctx.fillRect(-48, -20, 96, 38); ctx.fillStyle = '#fff'; ctx.font = '900 26px sans-serif'; ctx.fillText('NEW!', 0, 8); ctx.restore(); }
+    } else {
+      if(snd < 4){ snd = 4; playTone(400 + ti * 90, 'sawtooth', 0.4, 0.2); sparkle(20 + ti * 14, 160); }
+      const p = Math.min(1, (t - 4.7) / 0.5); title.textContent = `5. 등급 연출 — ${gr} (${bestTier})`;
+      const pw = 50 + ti * 14; const pg = ctx.createLinearGradient(0, 0, 0, H); pg.addColorStop(0, 'transparent'); pg.addColorStop(0.5, bestColor); pg.addColorStop(1, 'transparent');
+      ctx.globalAlpha = 0.45 + 0.1 * ti; ctx.fillStyle = pg; ctx.fillRect(W / 2 - pw * p, 0, pw * 2 * p, H); ctx.globalAlpha = 1; beams(6 + ti * 2, 240, -t, 0.18 + ti * 0.05);
+      ctx.font = `900 ${60 + ti * 8}px sans-serif`; ctx.textAlign = 'center'; ctx.strokeStyle = '#0a1226'; ctx.lineWidth = 6; ctx.strokeText(gr, W / 2, H / 2 + 24); ctx.fillStyle = bestColor; ctx.fillText(gr, W / 2, H / 2 + 24);
+      if(ti >= 5){ ctx.font = '36px sans-serif'; ctx.fillText('👑', W / 2, H / 2 - 40); }
+      if(ti >= 4 && Math.sin(t * 30) > 0.6){ ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(0, 0, W, H); }
+    }
+    for(const q of P){ q.x += q.vx * dt; q.y += q.vy * dt; q.l -= dt * 0.6; if(q.l > 0){ ctx.globalAlpha = q.l; ctx.fillStyle = bestColor; ctx.beginPath(); ctx.arc(q.x, q.y, 3, 0, 7); ctx.fill(); } }
+    ctx.globalAlpha = 1; requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
 function safeKey(str){
   return encodeURIComponent(str.trim()).replace(/\./g, '%2E');
 }
@@ -746,7 +1005,7 @@ function defaultUserData(id, pw){
     id, pw,
     lv: 1, exp: 0, rebirth: 0,
     maxWave: 1,
-    clearTime50: null, best: null, enh: {}, ench: {},
+    clearTime50: null, best: null, enh: {}, ench: {}, vax: 5, vaxT: Date.now(),
     j: 200, p: 0,
     unlocked: { easy: true, normal: false, hard: false },
     upgrades: { atk: 0, hp: 0, def: 0, spd: 0, rate: 0 },
@@ -1088,6 +1347,7 @@ function drawNeonCat(ctx, x, y, scale, facing, runPhase, isMoving, skinId, hatId
 
   ctx.scale(facing * scale, scale);
 
+  if(drawSpriteCat(ctx, skinId, hat, isMoving, runPhase, extraState.jumpHeight > 0, extraState.stunned)){ ctx.restore(); return; }
   // 16프레임 역동적 질주 사이클
   const frame = isMoving ? Math.floor((runPhase * 7.5) % 16) : 0;
   const bobTable = [0, -1, -2.5, -4, -5.5, -6, -5, -3.5, -1.5, 0, -1.5, -3.5, -5, -4, -2, -0.5];
@@ -1420,6 +1680,10 @@ const STAT_ARCHETYPES = [
   { title:'에너지 보호막',desc:v=>`매 라운드 시작 시 보호막 +${v}`, fn:(s,m)=>{ s.roundShield += Math.round(12*m); s.shield += Math.round(12*m); }, val:m=>Math.round(12*m) },
   { title:'집중 포화',   desc:v=>`탄환 분산각 감소 & 공격력 +${v}`, fn:(s,m)=>{ s.spread *= 0.8; s.damage += Math.round(3*m); }, val:m=>Math.round(3*m) },
   { title:'활력 흡수',   desc:v=>`재생 +${v} & 최대 체력 +18`, fn:(s,m)=>{ s.regen += +(0.5*m).toFixed(1); s.max+=18; s.hp+=18; }, val:m=>(0.5*m).toFixed(1) },
+  { title:'정화 신호', desc:v=>`즉시 위험도 -${v}`, fn:(s,m)=>{ danger = Math.max(0, danger - Math.round(5*m)); }, val:m=>Math.round(5*m) },
+  { title:'방역 체계', desc:v=>`위험도 상승 속도 -${v}%`, fn:(s,m)=>{ s.dangerRate = Math.max(0.2, s.dangerRate * (1 - 0.1*m)); }, val:m=>Math.min(80, Math.round(10*m)) },
+  { title:'백신 확산', desc:v=>`적 처치 시 위험도 -${v}`, fn:(s,m)=>{ s.dangerKill += 0.05*m; }, val:m=>(0.05*m).toFixed(2) },
+  { title:'위기 대응', desc:v=>`위험도 60 이상일 때 공격력 +${v}%`, fn:(s,m)=>{ s.dangerAtk += 0.12*m; }, val:m=>Math.round(12*m) },
   { title:'완벽한 조화', desc:v=>`모든 주요 능력치 +${v}% 상승`, fn:(s,m)=>{ const r=1+0.03*m; s.damage*=r; s.speed*=r; s.max=Math.round(s.max*r); s.hp=Math.min(s.max,Math.round(s.hp*r)); }, val:m=>Math.round(3*m) }
 ];
 
@@ -1582,7 +1846,7 @@ $('btnAuthSubmit').onclick = async () => {
       $('cloudStatus').textContent = '☁ 클라우드 동기화 완료';
       toast(`${id}님 환영합니다! 클라우드 데이터를 불러왔습니다.`);
     } else {
-      currentUser = defaultUserData(id, pw); currentUser.rbVer = 3;
+      currentUser = defaultUserData(id, pw); currentUser.rbVer = 3; window._pendingStory = true; window._pendingTutorial = true;
       await dbSaveUser();
       toast(`새 계정 [${id}] 생성 완료! (초기 지원금 200 J 지급)`);
     }
@@ -1653,7 +1917,7 @@ $('btnInvToPlay').onclick = () => { refreshLobby(); show('difficulty'); };
 const P_UPGRADES = [
   { key:'atk',  name:'⚔️ 공격력 강화',   desc:lv=>`기본 공격력 +${lv*2} (+2/강)` },
   { key:'hp',   name:'❤️ 최대 체력 강화', desc:lv=>`최대 체력 +${lv*15} (+15/강)` },
-  { key:'def',  name:'🛡️ 방어력 강화',   desc:lv=>`방어력 +${lv*2} (받는 피해 -${Math.round((1-armorMult(lv*2))*100)}%)` },
+  { key:'def',  name:'🛡️ 방어력 강화',   desc:lv=>`방어력 +${lv*2} (받는 피해 ${Math.round(armorMult(lv*2)*100)}%)` },
   { key:'spd',  name:'👟 이동속도 강화', desc:lv=>`이동속도 +${(lv*2.5).toFixed(1)}% (+2.5%/강)` },
   { key:'rate', name:'⚡ 공격속도 강화', desc:lv=>`공격속도 +${Math.round((1 - 1/(1 + lv*0.04))*100)}% (안전 점감)` }
 ];
@@ -1718,7 +1982,7 @@ window.upgradeStatP = async (key) => {
 $('btnRebirth').onclick = async () => {
   if(currentUser.lv < rbReq()) return;
   currentUser.rebirth = (currentUser.rebirth || 0) + 1;
-  currentUser.lv = 1; currentUser.upgrades = { atk:0, hp:0, def:0, spd:0, rate:0 };
+  currentUser.lv = 1; currentUser.exp = 0; currentUser.p = 0; currentUser.upgrades = { atk:0, hp:0, def:0, spd:0, rate:0 };
   currentUser.exp = 0;
   playTone(880, 'triangle', 0.35, 0.25);
   await dbSaveUser();
@@ -1943,7 +2207,7 @@ window.pullGacha = async (type, count) => {
 
   await dbSaveUser();
   refreshShop();
-  playGachaCutscene(type, results, bestTier, bestColor);
+  playGachaCutscene2(type, results, bestTier, bestColor);
 };
 
 function playGachaCutscene(type, results, bestTier, bestColor){
@@ -2033,6 +2297,7 @@ const ENEMY_CODEX_LIST = [
   { id:'boss_ebola',     name:'🩸 보스: 에볼라 바이러스', color:'#ef4444', desc:'[어려움] 체력 1.5배 & 붉은 오로라. 피격 시 10% 확률로 최대 5단계 감염(초당 피해, 이속·공격력 저하)을 유발하며 처치 후 30초마다 1단계씩 치료됩니다.' },
   { id:'boss_mers',      name:'🏜️ 보스: 메르스 (MERS)',  color:'#fb923c', desc:'[보통 전용] 체력이 3배로 강화된 중장갑 보스입니다.' },
   { id:'boss_plague',    name:'💀 보스: 흑사병',          color:'#a855f7', desc:'[어려움 전용] 체력 2배, 이속 0.5배. 1초마다 검은 바이러스를 발사해 피격 시 캐릭터를 검게 일그러뜨리며, 반경 200 검은 원 진입 시 5초간 5피해 및 0.3초당 공격력을 1씩 깎습니다.' },
+  { id:'boss_binder', name:'⛓ 보스: BINDER', color:'#3b82f6', desc:'[어려움 최종 보스전 · ABYSS] 체력 3배, 이속 2배. 화면 밖에 5초 이상 머물면 매초 100+ 피해를 주고, 30° 부채꼴 범위를 예고한 뒤 1.5초 후 피해 15와 기절(Space 5회 연타로 해제)을 겁니다. 공격 후 2초간 멈춥니다. 점프로 회피할 수 있습니다.' },
   { id:'boss_nemesis', name:'☠ 보스: NEMESIS-V', color:'#991b1b', desc:'[어려움 30웨이브 이상] 치명타가 아닌 일반 공격을 흡수합니다. 흡수량이 체력의 30%가 되면 플레이어에게 5 피해(10% 확률로 30)와 1초간 이동속도 50% 감소를 줍니다.' },
   { id:'boss_final',     name:'👑 최종 보스: 오메가 바이러스', color:'#f43f5e', desc:'[50웨이브 최종 보스] 거대한 체구와 일반 보스의 5배 체력, 0.2배 이동속도를 지녔으며 해당 난이도의 모든 보스와 함께 강림합니다.' }
 ];
@@ -2084,6 +2349,7 @@ window.addEventListener('keydown', e => {
   }
   if($('game').classList.contains('hide')) return;
   if(e.key === 'Escape'){ togglePause(); return; }
+  if(e.code === 'Space' && st && st.stun){ e.preventDefault(); if(!e.repeat) stunPress(); return; }
 
   if(e.code === 'Space' && alive && !paused && st && st.canJump){
     e.preventDefault();
@@ -2152,7 +2418,7 @@ function initGameStats(){
     revive:(hb.revive||0),
     roundShield:(wb.roundShield||0) + (hb.roundShield||0),
     shield:(wb.roundShield||0) + (hb.roundShield||0),
-    spread:0.14,
+    spread:0.14, dangerRate:1, dangerKill:0, dangerAtk:0, stun:false, stunPress:0,
     bulletColor: wep.bulletColor,
     bulletShape: wep.bulletShape,
     facing: 1, runPhase: 0, isMoving: false,
@@ -2178,7 +2444,7 @@ function initGameStats(){
   $('jumpSkillHud').classList.toggle('hide', !st.canJump);
   $('ebolaVignette').style.boxShadow = 'none';
 
-  round = 1; kills = 0; runExp = 0; runDropCoins = 0;
+  round = 1; kills = 0; runExp = 0; runDropCoins = 0; danger = 0; $('dangerVignette').classList.remove('on');
   enemies = []; bullets = []; enemyBullets = []; particles = []; coinDrops = [];
   pickedIds = new Set();
   pickedByTier = { '일반':[], '레어':[], '에픽':[], '전설':[] };
@@ -2191,6 +2457,7 @@ function initGameStats(){
 
 function getDiffMult(){
   if(difficulty === 'abyss'){ const k = Math.min(3, 1 + (round - 1) * 0.02); return { hp: 5.2 * k, spd: 1.45 * Math.min(1.6, 1 + round * 0.005), dmg: 4.5 * k, exp: 8, coin: 5, label: 'ABYSS' }; }
+  if(difficulty === 'tutorial') return { hp: 0.8, spd: 0.9, dmg: 0.6, exp: 1, coin: 1, label: '튜토리얼' };
   if(difficulty === 'normal') return { hp: 2.3, spd: 1.25, dmg: 2.1, exp: 2.4, coin: 1.8, label: '보통' };
   if(difficulty === 'hard')   return { hp: 5.2, spd: 1.45, dmg: 4.5, exp: 5.5, coin: 3.5, label: '어려움' };
   return { hp: 1.0, spd: 1.0, dmg: 1.0, exp: 1.0, coin: 1.0, label: '쉬움' };
@@ -2204,7 +2471,7 @@ function recordSeenEnemy(id){
 
 function rollEnemyRarity(){
   const r = Math.random() * 100;
-  if(difficulty === 'easy'){
+  if(difficulty === 'easy' || difficulty === 'tutorial'){
     if(r < 90) return '일반';
     if(r < 99) return '희귀';
     return '엘리트';
@@ -2229,6 +2496,7 @@ const RARITY_DATA = {
 
 // 보스 6종 (해피 바이러스는 보스에서 제외하여 일반 히든 몬스터로 편입)
 const BOSS_TYPES = {
+  binder:{ id:'binder', name:'BINDER', codex:'boss_binder', hpMult:3.0, dmgMult:1.0, spdMult:2.0, color:'#3b82f6' },
   nemesis:{ id:'nemesis', name:'NEMESIS-V', codex:'boss_nemesis', hpMult:1.0, dmgMult:1.0, spdMult:1.0, color:'#991b1b' },
   rhino:  { id:'rhino',  name:'리노바이러스',     codex:'boss_rhino',  hpMult:1.0, dmgMult:1.0, spdMult:1.0, color:'#fb7185' },
   corona: { id:'corona', name:'코로나 바이러스',  codex:'boss_corona', hpMult:1.0, dmgMult:1.0, spdMult:1.0, color:'#facc15' },
@@ -2243,6 +2511,7 @@ function getBossTypesForDifficulty(diff){
   if(diff === 'normal') return [BOSS_TYPES.rhino, BOSS_TYPES.corona, BOSS_TYPES.hiv, BOSS_TYPES.mers];
   const l = [BOSS_TYPES.rhino, BOSS_TYPES.corona, BOSS_TYPES.hiv, BOSS_TYPES.ebola, BOSS_TYPES.plague];
   if(round >= 30) l.push(BOSS_TYPES.nemesis);
+  if(diff === 'abyss' || round === 50) l.push(BOSS_TYPES.binder);
   return l;
 }
 
@@ -2422,7 +2691,7 @@ function startRound(){
   st.shield = st.roundShield;
   $('bossbox').classList.add('hide');
 
-  if(currentUser && round > (currentUser.maxWave || 1)){
+  if(currentUser && difficulty !== 'tutorial' && round > (currentUser.maxWave || 1)){
     currentUser.maxWave = round;
   }
 
@@ -2434,7 +2703,7 @@ function startRound(){
   const ab = difficulty === 'abyss';
   const isFinal = !ab && round === 50;
   const isTenBoss = (!ab && round % 10 === 0 && !isFinal);
-  const isFiveBoss = (!ab && round % 5 === 0 && !isTenBoss && !isFinal);
+  const isFiveBoss = (!ab && difficulty !== 'tutorial' && round % 5 === 0 && !isTenBoss && !isFinal);
 
   if(isFinal){
     $('timeLabel').textContent = 'CLEAR TIMER';
@@ -2487,6 +2756,10 @@ function startRound(){
 }
 
 function startGame(mode){
+  vaxTick();
+  if(mode !== 'tutorial' && currentUser.vax <= 0){ toast('💉 백신이 부족합니다! 충전을 기다려 주세요.'); return; }
+  if(currentUser.vax >= 5) currentUser.vaxT = Date.now();
+  if(mode !== 'tutorial'){ currentUser.vax--; dbSaveUser(); renderVax(); }
   difficulty = mode;
   initGameStats();
   alive = true;
@@ -2571,6 +2844,7 @@ function openChoiceBanner(choices){
     box.appendChild(btn);
   });
   $('top-upgrade').classList.add('show');
+  if(difficulty === 'tutorial' && !window._tutAb){ window._tutAb = true; tutCoach([{ t:'⚡ 능력 선택', hl:'top-upgrade', b:'웨이브를 클리어하면 위쪽에 <b>능력 카드 3장</b>이 나타나요.<br>마음에 드는 카드를 클릭하면 바로 강해집니다!<br><b>일반 · 레어 · 에픽 · 전설</b> 등급이 있고, 높을수록 강력해요.<br>지금 고르기 싫다면 <b>[닫기]</b>를 눌러 나중에 고를 수 있어요.<br>☣ <b>위험도를 낮추는 능력</b>도 꼭 챙기세요!' }]); }
 }
 
 function updatePendingButton(){
@@ -2663,7 +2937,7 @@ function shoot(now){
   playTone(520, 'square', 0.04, 0.05);
 
   const ebolaDmgMult = Math.max(0.1, 1 - st.ebolaStage * 0.10);
-  const effectiveDmg = Math.max(1, st.damage * ebolaDmgMult);
+  const effectiveDmg = Math.max(1, st.damage * ebolaDmgMult * (danger >= 60 ? 1 + st.dangerAtk : 1));
 
   for(let i=0; i<=st.shots; i++){
     const offset = (i - st.shots / 2) * st.spread;
@@ -2714,7 +2988,7 @@ function gainKillExp(e){
   const roundScale = 1 + Math.pow(round, 1.32) * 0.22;
   const rarityScale = e.rarity === '특급' ? 10 : e.rarity === '엘리트' ? 3.5 : e.rarity === '희귀' ? 2 : 1;
   const base = e.boss ? 60 : 8;
-  runExp += Math.round(base * roundScale * dm.exp * rarityScale * st.expMult * 0.8);
+  runExp += Math.round(base * roundScale * dm.exp * rarityScale * st.expMult * 0.04);
 }
 
 function calcWaveMilestoneJ(reachedWave, won){
@@ -2797,7 +3071,7 @@ async function finishGame(reason, win = false, wave50Time = null){
 
   $('endround').textContent = (win && wave50Time !== null)
     ? `50 / 50 (${wave50Time.toFixed(1)}초)`
-    : `${finalReached}${difficulty === 'abyss' ? '' : ' / 50'}`;
+    : `${finalReached}${difficulty === 'abyss' ? '' : (difficulty === 'tutorial' ? ' / 5' : ' / 50')}`;
   $('endkills').textContent = kills.toLocaleString();
   $('endexp').textContent = `+${runExp.toLocaleString()} EXP` + (lvUps > 0 ? ` (LV +${lvUps} / P +${lvUps})` : '');
   $('endreward').textContent = `+${totalJ.toLocaleString()} J (웨이브 ${waveJ} + 드랍 ${runDropCoins})`;
@@ -2808,6 +3082,7 @@ async function finishGame(reason, win = false, wave50Time = null){
 $('btnOverLobby').onclick = () => { refreshLobby(); show('lobby'); };
 
 function advanceRound(){
+  if(difficulty === 'tutorial' && round >= 5){ finishTutorial(); return; }
   if(round >= 50 && difficulty !== 'abyss') return; // 50웨이브는 오직 최종 보스를 처치해야만 클리어됨
   enqueueRoundAbility();
   round++;
@@ -2891,9 +3166,9 @@ function update(dt, now){
   const slowMult = Math.max(0.1, Math.pow(0.8, st.slowEffects.length) * (st.nemSlow > 0 ? 0.5 : 1));
   const ebolaSpdMult = Math.max(0.1, 1 - st.ebolaStage * 0.10);
 
-  let mx = (down['오른쪽']?1:0) - (down['왼쪽']?1:0);
-  let my = (down['아래']?1:0) - (down['위']?1:0);
-  const md = Math.hypot(mx, my);
+  let mx = (down['오른쪽']?1:0) - (down['왼쪽']?1:0) + joy.x;
+  let my = (down['아래']?1:0) - (down['위']?1:0) + joy.y;
+  const md = st.stun ? 0 : Math.hypot(mx, my);
   const currentSpd = st.speed * slowMult * ebolaSpdMult;
 
   if(md > 0){
@@ -2925,12 +3200,14 @@ function update(dt, now){
     }
   }
 
-  shoot(now);
+  if(!st.stun) shoot(now);
 
   for(const e of enemies){
     const dx = st.x - e.x, dy = st.y - e.y;
     const dist = Math.hypot(dx, dy) || 1;
-    const spdM = e.slowT > 0 ? 1 - e.slowPct : 1;
+    e.age = (e.age || 0) + dt;
+    if(e.age >= 30){ e.dClock = (e.dClock || 0) + dt; if(e.dClock >= 5){ e.dClock -= 5; danger = Math.min(100, danger + (e.boss ? 0.5 : 0.1) * st.dangerRate); } }
+    const spdM = (e.stopT > 0 ? 0 : 1) * (e.slowT > 0 ? 1 - e.slowPct : 1);
     if(e.slowT > 0) e.slowT -= dt;
     if(e.burn){
       e.burn.t -= dt; e.burn.acc += dt;
@@ -2955,6 +3232,29 @@ function update(dt, now){
         }
       }
 
+      if(bt === 'binder'){
+        // 능력1: 화면 밖에 5초 이상 있으면 매초 100 + (화면 밖 시간/10) 피해
+        const off = Math.abs(e.x - st.x) > canvas.width / 2 + e.size || Math.abs(e.y - st.y) > canvas.height / 2 + e.size;
+        if(off){
+          e.offT = (e.offT || 0) + dt;
+          if(e.offT >= 5){ e.offTick = (e.offTick || 0) + dt; if(e.offTick >= 1){ e.offTick -= 1; damagePlayer(100 + e.offT / 10, true); redFlash(); } }
+        } else { e.offT = 0; e.offTick = 0; }
+        // 능력2: 30° 부채꼴 예고 → 1.5초 후 피해 15 + 기절, 발동 후 2초 정지
+        if(e.stopT > 0) e.stopT -= dt;
+        e.atkCd = (e.atkCd === undefined ? 4 : e.atkCd) - dt;
+        if(!e.aim && e.atkCd <= 0 && dist < 750){ e.aim = { t:1.5, x:e.x, y:e.y, ang:Math.atan2(st.y - e.y, st.x - e.x) }; e.atkCd = 7; }
+        if(e.aim){
+          e.aim.t -= dt;
+          if(e.aim.t <= 0){
+            const a = e.aim; let da = Math.atan2(st.y - a.y, st.x - a.x) - a.ang;
+            while(da > Math.PI) da -= Math.PI * 2; while(da < -Math.PI) da += Math.PI * 2;
+            if(Math.abs(da) <= Math.PI / 12 && Math.hypot(st.x - a.x, st.y - a.y) <= 800 && st.jumpTimer <= 0){
+              damagePlayer(15, true); st.stun = true; st.stunPress = 0; redFlash(); toast('⛓ BINDER의 속박! Space(화면 터치)를 5번 눌러 풀어내세요!');
+            }
+            e.aim = null; e.stopT = 2;
+          }
+        }
+      }
       if(bt === 'plague'){
         e.blackShotTimer += dt;
         if(e.blackShotTimer >= 1.0){
@@ -3120,6 +3420,7 @@ function update(dt, now){
       st.damage += st.killDmg;
       if(st.vamp > 0) st.hp = Math.min(st.max, st.hp + st.vamp);
       gainKillExp(e);
+      danger = Math.max(0, danger - st.dangerKill);
       if(st.ench && st.ench.fortune) runDropCoins += st.ench.fortune;
       const pCol = e.isHappyMonster ? '#f9a8d4' : (e.boss && e.bossType ? e.bossType.color : RARITY_DATA[e.rarity].color);
       addParticles(e.x, e.y, pCol, e.boss ? 26 : 7);
@@ -3168,6 +3469,8 @@ function update(dt, now){
   for(const p of particles){ p.x += p.vx*dt; p.y += p.vy*dt; p.life -= dt; }
   particles = particles.filter(p => p.life > 0);
 
+  if(difficulty === 'tutorial' && st.hp <= 0){ st.hp = st.max; toast('🎓 튜토리얼: 체력이 회복되었습니다!'); }
+  if(danger >= 100){ finishGame('☣ 위험도가 100에 도달했습니다! 바이러스를 너무 오래 방치해 지구가 감염되었습니다.'); return; }
   if(st.hp <= 0){
     if(st.revive > 0){
       st.revive--;
@@ -3190,13 +3493,15 @@ function update(dt, now){
   }
 
   const dm = getDiffMult();
-  $('round').textContent = `${round}${difficulty === 'abyss' ? '' : ' / 50'} (${dm.label})`;
+  $('round').textContent = `${round}${difficulty === 'abyss' ? '' : (difficulty === 'tutorial' ? ' / 5' : ' / 50')} (${dm.label})`;
   if(round === 50 && difficulty !== 'abyss'){
     $('time').textContent = `${elapsed.toFixed(1)}s`;
   } else {
     $('time').textContent = `${Math.max(0, Math.ceil(30 - elapsed))}`;
   }
   $('kills').textContent = kills;
+  { const dv = Math.min(100, danger), dc = dv >= 90 ? '#ef4444' : dv >= 60 ? '#f59e0b' : '#f8fafc';
+    $('dangerFill').style.width = dv + '%'; $('dangerFill').style.background = dc; $('dangerTxt').textContent = `☣ 위험도 ${dv.toFixed(1)} / 100`; $('dangerTxt').style.color = dc; $('dangerVignette').classList.toggle('on', dv >= 90); }
   $('runExp').textContent = `+${runExp}`;
   $('runCoinTxt').textContent = `+${runDropCoins}`;
   $('hptext').textContent = `${Math.ceil(st.hp)} / ${st.max}` + (st.shield > 0 ? ` (+${Math.ceil(st.shield)})` : '');
@@ -3208,6 +3513,7 @@ function update(dt, now){
 
   const tags = $('statusTags');
   tags.innerHTML = '';
+  if(st.stun) tags.innerHTML += `<span class="s-tag s-plague">⛓ 기절! Space(터치) ${5 - st.stunPress}회 연타</span>`;
   if(st.burnTimer > 0) tags.innerHTML += `<span class="s-tag s-burn">🔥 화상 (${st.burnTimer.toFixed(1)}s)</span>`;
   if(st.slowEffects.length > 0) tags.innerHTML += `<span class="s-tag s-slow">🌿 둔화 x${st.slowEffects.length}</span>`;
   if(st.ebolaStage > 0) tags.innerHTML += `<span class="s-tag s-ebola">☣️ 에볼라 ${st.ebolaStage}단계 (-${st.ebolaStage*10}%)</span>`;
@@ -3240,6 +3546,7 @@ function draw(){
 
   for(const e of enemies){
     const ex = e.x + camX;
+    if(e.aim) drawBinderCone(e.aim, camX, camY);
     const happyJumpY = e.isHappyMonster ? -Math.abs(Math.sin(e.jumpPhase)) * 24 : 0;
     const ey = e.y + camY + happyJumpY;
     if(ex < -250 || ex > w + 250 || ey < -250 || ey > h + 250) continue;
@@ -3397,7 +3704,7 @@ function draw(){
   drawNeonCat(
     g, w / 2, h / 2, 1.35, st.facing, st.runPhase, st.isMoving,
     currentUser.equippedSkin, currentUser.equippedHat, currentUser.equippedWeapon,
-    { jumpHeight, plagueCorrupted: st.plagueCorruptTimer > 0 }
+    { jumpHeight, plagueCorrupted: st.plagueCorruptTimer > 0, stunned: st.stun }
   );
 }
 
