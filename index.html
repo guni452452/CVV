@@ -146,6 +146,40 @@ input[type=range]{accent-color:#47c8ff;width:100%}
 @keyframes barIn{from{height:0}to{height:7%}}
 @keyframes popIn{0%{transform:translateX(-50%) scale(.3);opacity:0}70%{transform:translateX(-50%) scale(1.14);opacity:1}100%{transform:translateX(-50%) scale(1);opacity:1}}
 .tutglow{outline:3px solid #fde047!important;box-shadow:0 0 22px #fde047!important}
+#game{touch-action:none}
+@supports (height:100dvh){html,body,#app,#game,.screen{height:100dvh}}
+@media (max-width:900px),(max-height:560px){
+  .screen{overflow-y:auto;padding:10px;gap:10px}
+  .game-logo{font-size:36px}
+  .top-left-box{top:8px;left:8px;min-width:0;padding:8px 10px;transform:scale(.82);transform-origin:top left}
+  .top-right-box{top:8px;right:8px;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:62%}
+  .top-right-box button{padding:7px 10px;font-size:12px}
+  .coin-pill{padding:6px 10px;font-size:13px}
+  .cat-pedestal{width:170px;height:170px}
+  .lobby-bottom-bar{gap:8px;bottom:10px;width:94%}
+  .lobby-bottom-bar button{padding:12px 4px;font-size:15px;border-radius:18px}
+  .btn-play{font-size:17px!important}
+  .inv-layout{grid-template-columns:1fr;grid-auto-rows:auto;overflow-y:auto;padding:70px 10px 10px;gap:10px}
+  .equip-ring{transform:scale(.78);height:290px}
+  .shop-layout{padding:70px 10px 10px}
+  .gacha-stage canvas{max-width:70vw;height:auto}
+  .diff-grid{grid-template-columns:repeat(2,1fr);gap:10px;width:96%}
+  .diff-card{min-height:110px;font-size:16px}
+  .skin-shop-grid{grid-template-columns:1fr}
+  .modal{padding:14px;width:96%}
+  .hud-top-left{width:200px;padding:7px 9px;top:6px;left:6px;font-size:11px}
+  .hud-top-right{top:6px;right:6px;gap:4px;flex-wrap:wrap;max-width:58%;justify-content:flex-end}
+  .stat-chip{min-width:54px;padding:3px 6px}.stat-chip b{font-size:12px}.stat-chip small{font-size:9px}
+  .hud-top-right button{padding:7px 9px;font-size:11px}
+  #dangerBar{top:auto!important;bottom:8px!important;width:min(72%,420px)!important}
+  #bossbox{bottom:46px;width:90%}
+  #pendingUpgBtn{top:auto;bottom:70px;font-size:12px;padding:8px 14px}
+  .card-grid{grid-template-columns:1fr;gap:6px}
+  .upg-card{min-height:auto;padding:8px}
+  #top-upgrade{width:96%;max-height:70vh;overflow-y:auto;padding:10px}
+  .item-grid{grid-template-columns:repeat(2,1fr)}
+  #storySub{white-space:normal;width:86%;text-align:center}
+}
 </style>
 </head>
 <body>
@@ -258,7 +292,7 @@ input[type=range]{accent-color:#47c8ff;width:100%}
         <hr style="border-color:#26465c;margin:14px 0">
         <h3 style="margin:0 0 6px;color:#c084fc">♻️ 환생 시스템</h3>
         <p style="font-size:12px;color:#9cc2d6;margin:0 0 10px;line-height:1.4">
-          <b>Lv.30</b>부터 환생 가능 (환생할 때마다 요구 레벨 +5). 레벨과 <b>P강화가 초기화</b>되는 대신 <b>환생 1회당 EXP +20%, 체력 +10%, 대미지 +10%</b>가 영구 누적! (1환생: 뽑기 / 2환생: 장비 강화 해금)
+          <b>Lv.30</b>부터 환생 가능 (환생할 때마다 요구 레벨 +5). 레벨과 <b>P강화가 초기화</b>되는 대신 <b>환생 1회당 EXP +20%, 체력 +10%, 대미지 +10%, J코인 +10%</b>가 영구 누적! (1환생: 뽑기 / 2환생: 장비 강화 해금)
         </p>
         <button class="gold-btn" id="btnRebirth" style="width:100%">✨ 환생하기 (Lv.25 필요)</button>
       </div>
@@ -448,6 +482,7 @@ input[type=range]{accent-color:#47c8ff;width:100%}
   <section id="story" class="screen hide" style="padding:0;background:#000;cursor:pointer">
     <canvas id="storyFx" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2"></canvas>
     <div class="storyBar" id="barT" style="top:0"></div><div class="storyBar" id="barB" style="bottom:0"></div><div id="storyDots"></div>
+    <button id="storySkip" style="position:absolute;top:2.5%;right:2.5%;z-index:6;padding:8px 18px">⏭ 스킵</button>
     <img id="storyImg" alt="" style="max-width:100%;max-height:100%;object-fit:contain;z-index:1">
     <div id="storySub" class="hide" style="position:absolute;left:50%;bottom:8%;transform:translateX(-50%);background:rgba(8,14,40,.88);border:2px solid #7ce0ff;color:#fff;padding:12px 28px;border-radius:14px;font-size:clamp(20px,3vw,34px);font-weight:900;z-index:3;white-space:nowrap"></div>
     <div id="storyHint" style="position:absolute;bottom:2.5%;right:3%;color:#bfe8ff;font-weight:800;z-index:3;text-shadow:0 2px 6px #000">🔊 재생 중...</div>
@@ -596,7 +631,7 @@ window.openEnhance = id => {
 function renderEnhance(){
   const it = enhTarget, lv = enhLv(it.id), kind = it.id[0], maxed = lv >= 15;
   $('enhTitle').textContent = `🔨 ${it.name} +${lv}`;
-  const eff = kind === 'w' ? `레벨당 대미지 +10% (현재 +${lv*10}%)` : `레벨당 대미지 -10% (현재 -${lv*10}%)`;
+  const eff = kind === 'w' ? `레벨당 대미지 +10% (현재 +${lv*10}%)` : `레벨당 받는 피해 -10% (현재 -${Math.round((1 - Math.pow(0.9, lv)) * 100)}%)`;
   const rows = [5,10,15].map(n => `<div style="color:${lv >= n ? '#6ee7b7' : '#8bb0c4'}">Lv.${n} 특수 능력: ${ENH_TXT[kind][n]}</div>`).join('');
   $('enhBody').innerHTML = `<div>${eff}</div>${rows}<hr style="border-color:#26465c">` + (maxed
     ? '<b style="color:#fde047">MAX (15렙)</b>'
@@ -845,11 +880,11 @@ function touchJump(){ if(st && st.stun && alive && !paused){ stunPress(); return
 
 /* ===== 스프라이트 고양이 (4x4 → 16프레임 가로 스트립, 투명 배경) ===== */
 const CAT_IMG = new Image(); CAT_IMG.src = 'assets/cat_run.png';
-const CAT_N = 16, CAT_FW = 291, CAT_FH = 225;
+const CAT_N = 32, CAT_FW = 128, CAT_FH = 98;
 const SKIN_FILTER = { blue:'none', shark:'hue-rotate(-25deg) saturate(.7) brightness(.85)', mint:'hue-rotate(-55deg) saturate(1.3)', crimson:'hue-rotate(125deg) saturate(1.5)', gold:'hue-rotate(-140deg) saturate(1.8) brightness(1.15)', happy:'hue-rotate(95deg) saturate(1.4) brightness(1.2)' };
 function drawSpriteCat(ctx, skinId, hat, isMoving, runPhase, jumping, gray){
   if(!CAT_IMG.complete || !CAT_IMG.naturalWidth) return false;
-  const f = jumping ? 4 : (isMoving ? Math.floor(runPhase * 2.4) % CAT_N : 0);   // 이동 속도에 비례해 약 12fps
+  const f = jumping ? 8 : (isMoving ? Math.floor(runPhase * 4.8) % CAT_N : 0);   // 이동 속도에 비례해 약 12fps
   const dw = 58, dh = dw * CAT_FH / CAT_FW, bob = isMoving ? 0 : Math.sin(runPhase * 2) * 1.2;
   ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   ctx.shadowColor = 'rgba(56,189,248,.55)'; ctx.shadowBlur = 8; ctx.filter = gray ? 'grayscale(1) brightness(.7)' : (SKIN_FILTER[skinId] || 'none');
@@ -996,6 +1031,26 @@ function playGachaCutscene2(type, results, bestTier, bestColor){
   };
   requestAnimationFrame(frame);
 }
+const spawnQ = [];
+function splitNano(p){
+  const out = [];
+  for(let k = 0; k < 4; k++){
+    const a = k / 4 * 6.28 + Math.random(), hp = Math.max(1, Math.round(p.max * 0.5));
+    out.push({ x:p.x + Math.cos(a) * 50, y:p.y + Math.sin(a) * 50, hp, max:hp, dmg:p.dmg, speed:p.speed * 2, size:p.size * 0.6, lv:p.lv, rarity:'보스', special:null, lightningGauge:0, fireAuraTick:0, boss:true, finalBoss:false, bossType:BOSS_TYPES.nanoS, isHappyMonster:false, delayedDots:[], blackShotTimer:0, jumpPhase:0, coronaBuffed:false, hitCd:0 });
+  }
+  spawnQ.push(...out); addParticles(p.x, p.y, '#22d3ee', 18); toast('🦠 나노 바이러스가 4개로 분열했습니다!');
+  if(boss && boss.ref === p){ boss.ref = out[0]; $('bossTitle').textContent = '🦠 작은 나노 바이러스 x4'; }
+}
+function spawnBlackMonster(b){
+  const dm = getDiffMult(), lv = Math.max(1, b.lv - 2), hpL = Math.pow(1.2, lv - 1), dmL = 1 + 0.2 * (lv - 1), a = Math.random() * 6.28;
+  const hp = Math.max(1, Math.round(24 * dm.hp * hpL * 2));
+  enemies.push({ x:b.x + Math.cos(a) * 60, y:b.y + Math.sin(a) * 60, hp, max:hp, dmg:Math.max(0.1, 5 * dm.dmg * dmL), speed:56 * dm.spd * 2, size:14 * (1 + (lv - 1) / 100), lv, rarity:'일반', special:null, lightningGauge:0, fireAuraTick:0, boss:false, finalBoss:false, bossType:null, isHappyMonster:false, delayedDots:[], blackShotTimer:0, jumpPhase:0, coronaBuffed:false, hitCd:0, blackMon:true });
+}
+function endStory(){
+  if(storyAudio) storyAudio.pause();
+  if(window._pendingTutorial){ window._pendingTutorial = false; refreshLobby(); startTutorial(); } else { refreshLobby(); show('lobby'); }
+}
+$('storySkip').onclick = e => { e.stopPropagation(); endStory(); };
 function safeKey(str){
   return encodeURIComponent(str.trim()).replace(/\./g, '%2E');
 }
@@ -1850,7 +1905,7 @@ $('btnAuthSubmit').onclick = async () => {
       await dbSaveUser();
       toast(`새 계정 [${id}] 생성 완료! (초기 지원금 200 J 지급)`);
     }
-    binds = {...currentUser.binds};
+    binds = {...currentUser.binds}; window._pendingStory = true;
     $('vol').value = currentUser.vol ?? 50;
     $('voltxt').textContent = $('vol').value + '%';
     renderKeyButtons();
@@ -1926,7 +1981,7 @@ function refreshInventory(){
   if(!currentUser) return;
   const rb = currentUser.rebirth || 0;
   $('invNameLv').textContent = `${currentUser.id} (LV.${currentUser.lv})`;
-  $('invRebirthBonus').textContent = `환생 ${rb}회 보너스: EXP +${rb*20}% · 체력 +${rb*10}% · 대미지 +${rb*10}%`;
+  $('invRebirthBonus').textContent = `환생 ${rb}회 보너스: EXP +${rb*20}% · 체력 +${rb*10}% · 대미지 +${rb*10}% · J +${rb*10}%`;
   $('invJ').textContent = currentUser.j.toLocaleString();
   $('invP').textContent = currentUser.p.toLocaleString();
 
@@ -1962,7 +2017,7 @@ function refreshInventory(){
   $('slotHatName').style.color = hat ? (GACHA_RATES.find(r=>r.tier===hat.tier)?.color || '#fff') : '#64748b';
   $('slotSkinName').textContent = sk.name;
 
-  const totalDmg = Math.round(wep.dmg * (1 + 0.1 * enhLv(wep.id)) + Math.max(0, (hat?.dmg||0) * (1 - 0.1 * enhLv(hat?.id))) + (sk.bonus?.dmg||0));
+  const totalDmg = Math.round(wep.dmg * (1 + 0.1 * enhLv(wep.id)) + (hat?.dmg||0) + (sk.bonus?.dmg||0));
   const totalHp = wep.hp + (hat?.hp||0) + (sk.bonus?.maxHp||0);
   const totalDef = (hat?.def||0) + (sk.bonus?.def||0);
   $('slotTotalBonus').textContent = `공격력 +${totalDmg} · 체력 +${totalHp} · 방어 +${totalDef}`;
@@ -1988,7 +2043,7 @@ $('btnRebirth').onclick = async () => {
   await dbSaveUser();
   await refreshRankings();
   refreshInventory();
-  toast(`🎉 환생 ${currentUser.rebirth}회 성공! EXP +20% · 체력 +10% · 대미지 +10% 영구 증가! (P강화 초기화)`);
+  toast(`🎉 환생 ${currentUser.rebirth}회 성공! EXP +20% · 체력 +10% · 대미지 +10% · J +10% 영구 증가! (P강화 초기화)`);
 };
 
 window.switchInvTab = (tab) => {
@@ -2296,7 +2351,8 @@ const ENEMY_CODEX_LIST = [
   { id:'boss_hiv',       name:'🧬 보스: 에이즈 (HIV)',   color:'#e879f9', desc:'[전 난이도] 기본 공격력이 5배 증폭된 치명적인 보스입니다.' },
   { id:'boss_ebola',     name:'🩸 보스: 에볼라 바이러스', color:'#ef4444', desc:'[어려움] 체력 1.5배 & 붉은 오로라. 피격 시 10% 확률로 최대 5단계 감염(초당 피해, 이속·공격력 저하)을 유발하며 처치 후 30초마다 1단계씩 치료됩니다.' },
   { id:'boss_mers',      name:'🏜️ 보스: 메르스 (MERS)',  color:'#fb923c', desc:'[보통 전용] 체력이 3배로 강화된 중장갑 보스입니다.' },
-  { id:'boss_plague',    name:'💀 보스: 흑사병',          color:'#a855f7', desc:'[어려움 전용] 체력 2배, 이속 0.5배. 1초마다 검은 바이러스를 발사해 피격 시 캐릭터를 검게 일그러뜨리며, 반경 200 검은 원 진입 시 5초간 5피해 및 0.3초당 공격력을 1씩 깎습니다.' },
+  { id:'boss_plague',    name:'💀 보스: 흑사병',          color:'#a855f7', desc:'[어려움 전용] 체력 2배, 이속 0.5배. 1초마다 검은 바이러스를 발사해 피격 시 캐릭터를 검게 일그러뜨리며, 반경 200 검은 원 진입 시 5초간 5피해 및 0.3초당 공격력을 1씩 깎습니다. 5초마다 검은 몬스터 3마리를 소환합니다(이속 2배, 체력 일반 몬스터의 2배).' },
+  { id:'boss_nano', name:'🦠 보스: 나노 바이러스', color:'#22d3ee', desc:'[쉬움·보통] 체력 2배, 이동속도 절반. 처치하면 작은 나노 바이러스 4마리로 분열합니다(작은 개체: 이속 2배, 체력 절반).' },
   { id:'boss_binder', name:'⛓ 보스: BINDER', color:'#3b82f6', desc:'[어려움 최종 보스전 · ABYSS] 체력 3배, 이속 2배. 화면 밖에 5초 이상 머물면 매초 100+ 피해를 주고, 30° 부채꼴 범위를 예고한 뒤 1.5초 후 피해 15와 기절(Space 5회 연타로 해제)을 겁니다. 공격 후 2초간 멈춥니다. 점프로 회피할 수 있습니다.' },
   { id:'boss_nemesis', name:'☠ 보스: NEMESIS-V', color:'#991b1b', desc:'[어려움 30웨이브 이상] 치명타가 아닌 일반 공격을 흡수합니다. 흡수량이 체력의 30%가 되면 플레이어에게 5 피해(10% 확률로 30)와 1초간 이동속도 50% 감소를 줍니다.' },
   { id:'boss_final',     name:'👑 최종 보스: 오메가 바이러스', color:'#f43f5e', desc:'[50웨이브 최종 보스] 거대한 체구와 일반 보스의 5배 체력, 0.2배 이동속도를 지녔으며 해당 난이도의 모든 보스와 함께 강림합니다.' }
@@ -2387,7 +2443,7 @@ function initGameStats(){
   const hb = mergeSc(hat?.specCode, hEnh.sc);
 
   const baseHp = (100 + (upg.hp * 15) + wep.hp + (hat?.hp||0) + (sb.maxHp||0)) * hpRb;
-  const baseDmg = (10 + (upg.atk * 2) + wep.dmg * (1 + 0.1 * wEnh.lv) + Math.max(0, (hat?.dmg||0) * (1 - 0.1 * hEnh.lv)) + (sb.dmg||0)) * hpRb;
+  const baseDmg = (10 + (upg.atk * 2) + wep.dmg * (1 + 0.1 * wEnh.lv) + (hat?.dmg||0) + (sb.dmg||0)) * hpRb;
   const baseDef = Math.round(((upg.def || 0) * 2 + (hat?.def||0) + (sb.def||0) + (hb.def||0)));
   const baseSpd = 240 * (1 + upg.spd * 0.025) * (sb.spdMult||1) * (wb.spdMult||1) * (hb.spdMult||1);
 
@@ -2403,7 +2459,7 @@ function initGameStats(){
     pierce:(wb.pierce||0) + (hb.pierce||0),
     shots:(wb.shots||0) + (hb.shots||0),
     armor:baseDef,
-    reduce:(hb.reduce||0),
+    reduce:1 - (1 - (hb.reduce||0)) * Math.pow(0.9, hEnh.lv),
     regen:(sb.regen||0) + (wb.regen||0) + (hb.regen||0),
     blast:(wb.blast||0) + (hb.blast||0),
     blastMult:0.45,
@@ -2496,6 +2552,8 @@ const RARITY_DATA = {
 
 // 보스 6종 (해피 바이러스는 보스에서 제외하여 일반 히든 몬스터로 편입)
 const BOSS_TYPES = {
+  nano:{ id:'nano', name:'나노 바이러스', codex:'boss_nano', hpMult:2.0, dmgMult:1.0, spdMult:0.5, color:'#22d3ee' },
+  nanoS:{ id:'nanoS', name:'작은 나노 바이러스', codex:'boss_nano', hpMult:1.0, dmgMult:1.0, spdMult:1.0, color:'#67e8f9' },
   binder:{ id:'binder', name:'BINDER', codex:'boss_binder', hpMult:3.0, dmgMult:1.0, spdMult:2.0, color:'#3b82f6' },
   nemesis:{ id:'nemesis', name:'NEMESIS-V', codex:'boss_nemesis', hpMult:1.0, dmgMult:1.0, spdMult:1.0, color:'#991b1b' },
   rhino:  { id:'rhino',  name:'리노바이러스',     codex:'boss_rhino',  hpMult:1.0, dmgMult:1.0, spdMult:1.0, color:'#fb7185' },
@@ -2507,8 +2565,8 @@ const BOSS_TYPES = {
 };
 
 function getBossTypesForDifficulty(diff){
-  if(diff === 'easy')   return [BOSS_TYPES.rhino, BOSS_TYPES.hiv];
-  if(diff === 'normal') return [BOSS_TYPES.rhino, BOSS_TYPES.corona, BOSS_TYPES.hiv, BOSS_TYPES.mers];
+  if(diff === 'easy')   return [BOSS_TYPES.rhino, BOSS_TYPES.hiv, BOSS_TYPES.nano];
+  if(diff === 'normal') return [BOSS_TYPES.rhino, BOSS_TYPES.corona, BOSS_TYPES.hiv, BOSS_TYPES.mers, BOSS_TYPES.nano];
   const l = [BOSS_TYPES.rhino, BOSS_TYPES.corona, BOSS_TYPES.hiv, BOSS_TYPES.ebola, BOSS_TYPES.plague];
   if(round >= 30) l.push(BOSS_TYPES.nemesis);
   if(diff === 'abyss' || round === 50) l.push(BOSS_TYPES.binder);
@@ -2897,7 +2955,7 @@ function addParticles(x, y, color, count=6){
 
 function spawnBossCoinFountain(bx, by, bossLv){
   const dm = getDiffMult();
-  const rbMult = 1;
+  const rbMult = 1 + (currentUser.rebirth || 0) * 0.10;
   const totalJ = Math.round((12 + bossLv * 4 + round * 1.5) * dm.coin * rbMult);
   const coinCount = Math.min(24, Math.max(8, Math.floor(totalJ / 3)));
   const valPerCoin = Math.max(1, Math.round(totalJ / coinCount));
@@ -3002,7 +3060,7 @@ function calcWaveMilestoneJ(reachedWave, won){
   else baseJ = reachedWave;
 
   const dm = getDiffMult();
-  const rbMult = 1;
+  const rbMult = 1 + (currentUser.rebirth || 0) * 0.10;
   return Math.round((baseJ + (difficulty === 'abyss' ? Math.max(0, reachedWave - 50) * 10 : 0)) * dm.coin * rbMult);
 }
 
@@ -3200,6 +3258,7 @@ function update(dt, now){
     }
   }
 
+  if(spawnQ.length){ enemies.push(...spawnQ); spawnQ.length = 0; }
   if(!st.stun) shoot(now);
 
   for(const e of enemies){
@@ -3257,6 +3316,8 @@ function update(dt, now){
       }
       if(bt === 'plague'){
         e.blackShotTimer += dt;
+        e.summonT = (e.summonT || 0) + dt;
+        if(e.summonT >= 5){ e.summonT -= 5; for(let k = 0; k < 3; k++) spawnBlackMonster(e); }
         if(e.blackShotTimer >= 1.0){
           e.blackShotTimer = 0;
           const bAng = Math.atan2(st.y - e.y, st.x - e.x);
@@ -3427,6 +3488,7 @@ function update(dt, now){
 
       if(e.boss){
         spawnBossCoinFountain(e.x, e.y, e.lv);
+        if(e.bossType && e.bossType.id === 'nano') splitNano(e);
         if(e.finalBoss){
           finalBossRef = null;
           boss = null;
@@ -3591,8 +3653,8 @@ function draw(){
       g.shadowColor = e.bossType.color;
       g.shadowBlur = 16;
     } else {
-      g.fillStyle = e.rarity === '특급' ? '#0b0f19' : '#e11d48';
-      if(e.rarity === '특급'){ g.shadowColor = '#a855f7'; g.shadowBlur = 18; }
+      g.fillStyle = (e.rarity === '특급' || e.blackMon) ? '#0b0f19' : '#e11d48';
+      if(e.rarity === '특급' || e.blackMon){ g.shadowColor = '#a855f7'; g.shadowBlur = 18; }
     }
     drawVirus(g, ex, ey, e.size);
     g.shadowBlur = 0;
